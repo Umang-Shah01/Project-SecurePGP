@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SecurePGP — Cryptographic Infrastructure | Umang Shah | Heriot-Watt 2022</title>
+<meta name="description" content="SecurePGP: Full PKI implementation by Umang Shah — PGP certificate creation, X.509 Certificate Authority, digital document signing and verification via command-line application. Real key-signing parties. Distinction grade. Heriot-Watt University MSc Cyber Security 2022."/>
+<meta name="keywords" content="PGP certificate creation, X.509 PKI implementation, digital signatures verification, Certificate Authority setup, cryptographic security project, Umang Shah Heriot-Watt, cybersecurity cryptography Mumbai, email security PGP, public key infrastructure India"/>
+<meta name="author" content="Umang Shah"/>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"SecurePGP: Cryptographic Infrastructure","author":{"@type":"Person","name":"Umang Shah"},"datePublished":"2022-11-30","description":"Full PKI implementation: PGP certificate creation, local X.509 Certificate Authority, command-line document broadcasting and verification.","keywords":"PGP, X.509, PKI, Certificate Authority, digital signatures, cryptography"}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#080b0f;--paper:#f7f3ec;--warm:#edeae2;
+  --pur:#4a2570;--pur-l:#7c3aed;--pur-p:rgba(74,37,112,0.08);
+  --gold:#b8902a;--gold-l:#d4a93a;
+  --teal:#1a5f5f;--teal-l:#237a7a;--teal-p:rgba(26,95,95,0.08);
+  --text:#1c1c2a;--muted:#6a6a78;--border:#ddd8cc;
+  --ffd:'Playfair Display',Georgia,serif;
+  --ffs:'Syne',sans-serif;--ffm:'IBM Plex Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--text);font-family:var(--ffs);overflow-x:hidden}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 56px;height:64px;background:rgba(8,11,15,0.95);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,0.07)}
+.nav-brand{font-family:var(--ffd);font-size:1rem;color:var(--paper);text-decoration:none}
+.nav-brand span{color:#a78bfa}
+.nav-back{font-family:var(--ffm);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(247,243,236,0.45);text-decoration:none;transition:color .2s}
+.nav-back:hover{color:var(--paper)}
+.nav-badge{font-family:var(--ffm);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;background:rgba(124,58,237,0.15);color:#a78bfa;border:1px solid rgba(124,58,237,0.3);padding:6px 16px;border-radius:2px}
+
+.hero{background:var(--ink);min-height:90vh;padding:120px 80px 80px;display:grid;grid-template-columns:1fr 400px;gap:72px;align-items:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(247,243,236,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(247,243,236,0.025) 1px,transparent 1px);background-size:52px 52px}
+.hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 15% 55%,rgba(74,37,112,0.2) 0%,transparent 60%),radial-gradient(ellipse at 88% 25%,rgba(184,144,42,0.08) 0%,transparent 50%)}
+.hero-c{position:relative;z-index:2}
+.htag{display:inline-flex;align-items:center;gap:10px;font-family:var(--ffm);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#a78bfa;border:1px solid rgba(124,58,237,0.35);border-radius:2px;padding:5px 14px;margin-bottom:24px}
+h1.ht{font-family:var(--ffd);font-size:clamp(2.8rem,5vw,5rem);line-height:1.05;color:var(--paper);margin-bottom:12px}
+h1.ht em{color:#a78bfa;font-style:italic;display:block}
+.hsub{font-family:var(--ffm);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(247,243,236,0.38);margin-bottom:28px}
+.hdesc{font-size:1.02rem;color:rgba(247,243,236,0.6);line-height:1.82;max-width:560px;margin-bottom:32px}
+.hdesc strong{color:var(--paper)}
+.hmeta{display:flex;flex-wrap:wrap;gap:26px}
+.hml{font-family:var(--ffm);font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(247,243,236,0.3);display:block;margin-bottom:3px}
+.hmv{font-size:.88rem;color:var(--paper);font-weight:600;display:block}
+
+.hero-panel{position:relative;z-index:2}
+.crypto-box{background:rgba(74,37,112,0.1);border:1px solid rgba(124,58,237,0.22);border-radius:4px;padding:26px;position:relative}
+.crypto-box::before{content:'PKI ARCHITECTURE';position:absolute;top:-9px;left:20px;background:var(--ink);padding:0 10px;font-family:var(--ffm);font-size:.58rem;letter-spacing:.18em;color:rgba(167,139,250,0.6)}
+.cr-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-family:var(--ffm)}
+.cr-row:last-of-type{border-bottom:none}
+.cr-k{font-size:.64rem;color:rgba(247,243,236,0.35);letter-spacing:.07em}
+.cr-v{font-size:.78rem;color:#a78bfa;font-weight:500}
+.dist-badge{margin-top:18px;background:rgba(184,144,42,0.1);border:1px solid rgba(184,144,42,0.3);border-radius:3px;padding:14px;text-align:center}
+.db-l{font-family:var(--ffm);font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(184,144,42,0.6);display:block;margin-bottom:3px}
+.db-v{font-family:var(--ffd);font-size:1.4rem;color:var(--gold);font-weight:700}
+
+.sbar{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid rgba(255,255,255,0.06)}
+.sbi{background:var(--ink);padding:26px 20px;text-align:center;border-right:1px solid rgba(255,255,255,0.06);transition:background .2s}
+.sbi:last-child{border-right:none}
+.sbi:hover{background:#0e1016}
+.sbn{font-family:var(--ffd);font-size:2rem;color:#a78bfa;display:block;line-height:1;margin-bottom:6px;font-weight:700}
+.sbl{font-family:var(--ffm);font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(247,243,236,0.32);line-height:1.4}
+
+.sec{padding:88px 80px}
+.sec-alt{background:var(--warm)}
+.sec-dk{background:var(--ink);padding:88px 80px}
+.sh{display:flex;align-items:center;gap:18px;margin-bottom:56px}
+.snum{font-family:var(--ffm);font-size:.66rem;color:#a78bfa;letter-spacing:.15em;flex-shrink:0}
+h2.st{font-family:var(--ffd);font-size:clamp(1.7rem,2.8vw,2.5rem);color:var(--text);line-height:1.15}
+.sec-dk h2.st{color:var(--paper)}
+.sec-dk .snum{color:#a78bfa}
+.sr{flex:1;height:1px;background:var(--border);margin-left:14px}
+.sec-dk .sr{background:rgba(247,243,236,0.08)}
+.fade{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.fade.in{opacity:1;transform:translateY(0)}
+
+.callout{border-left:3px solid #a78bfa;background:var(--pur-p);padding:18px 20px;border-radius:0 4px 4px 0;margin:20px 0;font-size:.92rem;line-height:1.72;color:var(--muted)}
+.callout strong{color:var(--text)}
+.callout.gold{border-left-color:var(--gold);background:rgba(184,144,42,0.07)}
+.callout.teal{border-left-color:var(--teal);background:var(--teal-p)}
+
+.pki-diagram{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin:28px 0}
+.pki-node{background:var(--paper);padding:26px;text-align:center;transition:background .2s;position:relative}
+.pki-node:hover{background:var(--warm)}
+.pki-node:not(:last-child)::after{content:'rightarrow';position:absolute;right:-14px;top:50%;transform:translateY(-50%);font-family:var(--ffm);font-size:.75rem;color:var(--muted);z-index:2}
+.pki-ico{font-size:2rem;margin-bottom:12px;display:block}
+.pki-title{font-weight:700;font-size:.9rem;color:var(--text);margin-bottom:5px}
+.pki-sub{font-family:var(--ffm);font-size:.68rem;color:#a78bfa;margin-bottom:8px;display:block;letter-spacing:.05em}
+.pki-desc{font-size:.78rem;color:var(--muted);line-height:1.6}
+
+.steps{display:flex;flex-direction:column;gap:0;margin:28px 0}
+.step{display:flex;gap:22px;padding-bottom:32px}
+.step:last-child{padding-bottom:0}
+.step-l{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.step-num{width:34px;height:34px;border-radius:50%;background:rgba(74,37,112,0.12);border:1px solid rgba(124,58,237,0.3);display:flex;align-items:center;justify-content:center;font-family:var(--ffm);font-size:.7rem;color:#a78bfa;flex-shrink:0}
+.step-line{flex:1;width:1px;background:var(--border);margin-top:6px}
+.step:last-child .step-line{display:none}
+.step-c{padding-top:4px}
+.step-title{font-weight:700;font-size:.92rem;color:var(--text);margin-bottom:5px}
+.step-body{font-size:.86rem;color:var(--muted);line-height:1.65}
+.step-cmd{font-family:var(--ffm);font-size:.72rem;color:#a78bfa;margin-top:9px;display:block;background:var(--warm);border:1px solid var(--border);padding:7px 12px;border-radius:2px;border-left:2px solid #a78bfa}
+
+.sa-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}
+.sa-card{background:rgba(247,243,236,0.03);border:1px solid rgba(247,243,236,0.08);border-radius:3px;padding:22px;transition:border-color .2s}
+.sa-card:hover{border-color:rgba(167,139,250,0.3)}
+.sa-title{font-weight:700;font-size:.88rem;color:var(--paper);margin-bottom:8px}
+.sa-body{font-size:.82rem;color:rgba(247,243,236,0.45);line-height:1.65}
+.sa-verdict{font-family:var(--ffm);font-size:.68rem;margin-top:11px;display:block;padding:4px 10px;border-radius:2px}
+.sa-strong{background:rgba(26,95,95,0.15);color:#4ade80;border:1px solid rgba(26,95,95,0.2)}
+.sa-risk{background:rgba(192,57,43,0.12);color:#f87171;border:1px solid rgba(192,57,43,0.2)}
+
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:20px 0}
+.tag{font-family:var(--ffm);font-size:.65rem;background:var(--warm);border:1px solid var(--border);color:var(--muted);padding:3px 10px;border-radius:2px;transition:all .15s;cursor:default}
+.tag:hover{background:var(--pur-p);border-color:rgba(124,58,237,0.3);color:#a78bfa}
+
+.rw-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:24px 0}
+.rw-card{background:rgba(247,243,236,0.03);border:1px solid rgba(247,243,236,0.08);border-radius:3px;padding:22px;transition:border-color .2s}
+.rw-card:hover{border-color:rgba(167,139,250,0.3)}
+.rw-ico{font-size:1.5rem;margin-bottom:11px;display:block}
+.rw-title{font-weight:700;font-size:.86rem;color:var(--paper);margin-bottom:7px}
+.rw-body{font-size:.8rem;color:rgba(247,243,236,0.42);line-height:1.65}
+
+.skills-wrap{border:1px solid rgba(184,144,42,0.25);border-radius:3px;padding:28px;background:rgba(184,144,42,0.05);margin-top:40px}
+.skills-label{font-family:var(--ffm);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(184,144,42,0.6);margin-bottom:12px}
+.skills-pills{display:flex;flex-wrap:wrap;gap:7px}
+.sp{font-family:var(--ffm);font-size:.65rem;background:rgba(247,243,236,0.05);border:1px solid rgba(247,243,236,0.1);color:rgba(247,243,236,0.5);padding:3px 10px;border-radius:2px}
+
+.bottom-nav{background:var(--warm);padding:56px 80px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border)}
+.bn-prev,.bn-next{text-decoration:none;display:flex;flex-direction:column;gap:5px}
+.bn-label{font-family:var(--ffm);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.bn-title{font-family:var(--ffd);font-size:1.1rem;color:var(--text);transition:color .2s}
+.bn-prev:hover .bn-title,.bn-next:hover .bn-title{color:var(--teal)}
+.bn-next{text-align:right}
+
+footer{background:var(--ink);padding:40px 80px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.06)}
+.fc{font-family:var(--ffm);font-size:.62rem;color:rgba(247,243,236,0.22);letter-spacing:.07em}
+.fa{font-family:var(--ffd);font-size:1.1rem;color:var(--paper)}
+.fa span{color:var(--gold)}
+
+@media(max-width:900px){
+  nav{padding:0 20px}
+  .hero{grid-template-columns:1fr;padding:100px 24px 60px}
+  .hero-panel{display:none}
+  .sbar{grid-template-columns:repeat(2,1fr)}
+  .sec,.sec-alt,.sec-dk{padding:64px 24px}
+  .pki-diagram,.sa-grid,.rw-grid{grid-template-columns:1fr}
+  .pki-node::after{display:none}
+  .bottom-nav{flex-direction:column;gap:28px;padding:40px 24px;text-align:center}
+  footer{flex-direction:column;gap:12px;text-align:center;padding:32px 24px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="umang_shah_HOME.html">Umang <span>Shah</span></a>
+  <a class="nav-back" href="umang_shah_HOME.html">Back to Portfolio</a>
+  <div class="nav-badge">Distinction &middot; Heriot-Watt 2022</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-c">
+    <div class="htag">Project 04 &middot; Cryptography &middot; F21CN Paired Coursework</div>
+    <h1 class="ht">SecurePGP:<em>Cryptographic Infrastructure</em></h1>
+    <div class="hsub">PGP Certificates &middot; X.509 CA &middot; Digital Document Verification</div>
+    <p class="hdesc">A complete <strong>Public Key Infrastructure (PKI) implementation</strong> from scratch &mdash; creating PGP certificates, operating a local X.509 Certificate Authority, holding real key-signing parties, and building a command-line system for broadcasting and verifying digitally signed documents. The same architecture that secures enterprise email globally.</p>
+    <div class="hmeta">
+      <div><span class="hml">Institution</span><span class="hmv">Heriot-Watt University</span></div>
+      <div><span class="hml">Programme</span><span class="hmv">MSc Cyber Security (NCSC)</span></div>
+      <div><span class="hml">Format</span><span class="hmv">Paired Coursework (50/50)</span></div>
+      <div><span class="hml">Year</span><span class="hmv">2022</span></div>
+      <div><span class="hml">Grade</span><span class="hmv" style="color:var(--gold)">Distinction (70%+)</span></div>
+    </div>
+  </div>
+  <div class="hero-panel">
+    <div class="crypto-box">
+      <div class="cr-row"><span class="cr-k">Certificate Types</span><span class="cr-v">PGP + X.509</span></div>
+      <div class="cr-row"><span class="cr-k">CA Created</span><span class="cr-v">Local CA (self-signed)</span></div>
+      <div class="cr-row"><span class="cr-k">Application Type</span><span class="cr-v">Command-line (CLI)</span></div>
+      <div class="cr-row"><span class="cr-k">Key Signing Parties</span><span class="cr-v">Real ceremonies held</span></div>
+      <div class="cr-row"><span class="cr-k">Encryption Models</span><span class="cr-v">Symmetric + Asymmetric</span></div>
+      <div class="cr-row"><span class="cr-k">CIA Triad Coverage</span><span class="cr-v">All three pillars</span></div>
+      <div class="cr-row" style="border-bottom:none"><span class="cr-k">Individual Contribution</span><span class="cr-v">50%</span></div>
+      <div class="dist-badge">
+        <span class="db-l">Academic Grade</span>
+        <span class="db-v">Distinction</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sbar">
+  <div class="sbi"><span class="sbn">2</span><span class="sbl">Certificate Types<br/>PGP + X.509</span></div>
+  <div class="sbi"><span class="sbn">1</span><span class="sbl">Certificate Authority<br/>Created &amp; Operated</span></div>
+  <div class="sbi"><span class="sbn">3</span><span class="sbl">CIA Triad Pillars<br/>All Covered</span></div>
+  <div class="sbi"><span class="sbn">Real</span><span class="sbl">Key-Signing Parties<br/>Held with Cohort</span></div>
+</div>
+
+<!-- OVERVIEW -->
+<section class="sec" id="overview">
+  <div class="sh fade"><span class="snum">01 /</span><h2 class="st">Project Overview</h2><div class="sr"></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start">
+    <div class="fade">
+      <p style="font-family:var(--ffd);font-size:1.2rem;line-height:1.65;font-style:italic;color:var(--text);margin-bottom:20px">"Trust is the foundation of secure communication &mdash; and trust in digital systems comes from cryptographic proof, not assumptions."</p>
+      <p style="font-size:.95rem;color:var(--muted);line-height:1.82;margin-bottom:16px">This project built a working <strong style="color:var(--text)">Public Key Infrastructure from scratch</strong> &mdash; the same architecture used by enterprises globally to secure email, authenticate document authorship, and verify digital communications.</p>
+      <p style="font-size:.95rem;color:var(--muted);line-height:1.82;margin-bottom:16px">As a paired Computer Network Security coursework, the task required implementing both <strong style="color:var(--text)">PGP certificate management</strong> (individual identity) and <strong style="color:var(--text)">X.509 certificates with a local Certificate Authority</strong> (organisational trust), then building a command-line application for broadcasting and verifying signed documents.</p>
+      <p style="font-size:.95rem;color:var(--muted);line-height:1.82">What made this genuinely different was the <strong style="color:var(--text)">real key-signing ceremony</strong> held with other student pairs. This was not simulated trust &mdash; we exercised actual due diligence in verifying identities before signing certificates, replicating the real-world Web of Trust model.</p>
+    </div>
+    <div class="fade">
+      <div class="callout"><strong>Why This Matters:</strong> PGP encryption is used by journalists, enterprises, and security teams globally to protect sensitive communications. X.509 certificates underpin every HTTPS website. Building and operating this infrastructure provides direct working knowledge of the cryptographic layer beneath modern secure communications.</div>
+      <div class="callout teal"><strong>Individual Contribution (50%):</strong> Responsible for X.509 local CA setup, self-signed certificate creation with correct CA basic constraint extensions, cross-signing with another pair's CA, and equal co-development of the CLI broadcast/verify application.</div>
+      <div class="callout gold"><strong>Distinction Grade:</strong> Awarded for full implementation including network interface, excellent quality report, demonstration recording, and source code &mdash; meeting the highest grade band at Heriot-Watt University.</div>
+    </div>
+  </div>
+  <div class="tags fade">
+    <span class="tag">PGP Certificates</span><span class="tag">X.509 PKI</span><span class="tag">Certificate Authority</span>
+    <span class="tag">Digital Signatures</span><span class="tag">Key Signing Ceremony</span><span class="tag">Asymmetric Encryption</span>
+    <span class="tag">Symmetric Encryption</span><span class="tag">CIA Triad</span><span class="tag">Command-Line App</span>
+    <span class="tag">Document Verification</span><span class="tag">Cryptography</span><span class="tag">Network Security</span>
+    <span class="tag">Email Security</span><span class="tag">Web of Trust</span><span class="tag">OpenSSL / GPG</span>
+  </div>
+</section>
+
+<!-- PKI ARCHITECTURE -->
+<section class="sec sec-alt" id="architecture">
+  <div class="sh fade"><span class="snum">02 /</span><h2 class="st">PKI Architecture</h2><div class="sr"></div></div>
+  <p class="fade" style="font-size:.95rem;color:var(--muted);line-height:1.82;max-width:680px;margin-bottom:32px">The system implemented a dual-layer trust model &mdash; PGP for individual identity (Web of Trust), and X.509 for organisational trust chains (Hierarchical PKI). Together they provide comprehensive document authenticity and sender verification.</p>
+  <div class="pki-diagram fade">
+    <div class="pki-node">
+      <span class="pki-ico">&#128273;</span>
+      <div class="pki-title">PGP Certificate</div>
+      <span class="pki-sub">Individual Identity Layer</span>
+      <div class="pki-desc">Self-signed PGP certificate with email and photo. Cross-signed at key-signing parties &mdash; building a Web of Trust where identity is vouched for by peers.</div>
+    </div>
+    <div class="pki-node">
+      <span class="pki-ico">&#127963;</span>
+      <div class="pki-title">X.509 Certificate Authority</div>
+      <span class="pki-sub">Organisational Trust Layer</span>
+      <div class="pki-desc">Local CA with X.500 naming, self-signed certificate, and CA basic constraint extension. Cross-signed with another pair's CA to create a multi-CA trust chain.</div>
+    </div>
+    <div class="pki-node">
+      <span class="pki-ico">&#128228;</span>
+      <div class="pki-title">CLI Broadcast System</div>
+      <span class="pki-sub">Application Layer</span>
+      <div class="pki-desc">Four CLI operations: broadcastlist, broadcastdoc, receivechecklist, receivecheckdoc &mdash; signing trusted authors lists and verifying document signatures end-to-end.</div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPLEMENTATION -->
+<div class="sec-dk" id="implementation">
+  <div class="sh fade"><span class="snum">03 /</span><h2 class="st">Implementation Steps</h2><div class="sr"></div></div>
+  <div class="steps fade">
+    <div class="step">
+      <div class="step-l"><div class="step-num">01</div><div class="step-line"></div></div>
+      <div class="step-c">
+        <div class="step-title" style="color:var(--paper)">PGP Certificate Creation (Individual Task)</div>
+        <div class="step-body" style="color:rgba(247,243,236,0.5)">Created a self-signed PGP certificate and private key with sensible owner identifiers including full name, email address, and photograph. Verified display of the public key, edited key preferences, and exported the key for distribution to the wider student group.</div>
+        <span class="step-cmd">gpg --gen-key &nbsp;|&nbsp; gpg --list-keys &nbsp;|&nbsp; gpg --export --armor</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-l"><div class="step-num">02</div><div class="step-line"></div></div>
+      <div class="step-c">
+        <div class="step-title" style="color:var(--paper)">Key-Signing Party &mdash; Real Web of Trust</div>
+        <div class="step-body" style="color:rgba(247,243,236,0.5)">Participated in on-campus key-signing parties with the wider student group &mdash; the real-world equivalent of a trust establishment ceremony. Exercised due diligence: verified each person's identity before signing their PGP certificates with my private key. This created a verified, multi-party Web of Trust across the entire cohort.</div>
+        <span class="step-cmd">gpg --sign-key [key-id] &nbsp;|&nbsp; gpg --verify [signature]</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-l"><div class="step-num">03</div><div class="step-line"></div></div>
+      <div class="step-c">
+        <div class="step-title" style="color:var(--paper)">X.509 Certificate and Local CA Setup (Paired)</div>
+        <div class="step-body" style="color:rgba(247,243,236,0.5)">Created a new X.509 certificate and private key for the pair. Established a local Certificate Authority with X.500 naming convention and a self-signed CA certificate &mdash; ensuring the CA basic constraint extension was correctly set. CA signed other pairs' certificates, and had its own certificate signed by another pair's CA, forming a cross-certified trust chain.</div>
+        <span class="step-cmd">openssl req -x509 -newkey rsa:4096 -keyout ca.key -out ca.crt -days 365 -extensions v3_ca</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-l"><div class="step-num">04</div><div class="step-line"></div></div>
+      <div class="step-c">
+        <div class="step-title" style="color:var(--paper)">CLI Broadcast and Verify Application</div>
+        <div class="step-body" style="color:rgba(247,243,236,0.5)">Built the command-line application with four core operations. Server: broadcastlist signs and distributes the trusted PGP authors list using the X.509 private key; broadcastdoc signs individual documents. Client: receivechecklist verifies the authors list using the X.509 certificate; receivecheckdoc verifies each document's PGP signature against the trusted author list. Full end-to-end document authenticity pipeline.</div>
+        <span class="step-cmd">./broadcastlist &nbsp;|&nbsp; ./broadcastdoc [doc] &nbsp;|&nbsp; ./receivechecklist &nbsp;|&nbsp; ./receivecheckdoc [doc] [sig]</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-l"><div class="step-num">05</div><div class="step-line"></div></div>
+      <div class="step-c">
+        <div class="step-title" style="color:var(--paper)">Testing and Demonstration</div>
+        <div class="step-body" style="color:rgba(247,243,236,0.5)">Conducted positive testing (valid signatures verified correctly) and negative testing (tampered documents rejected, invalid signers denied). Recorded a 5-minute screencast demonstration. Produced pair report (8 pages) and individual security analysis report (2 pages). All tests passed.</div>
+        <span class="step-cmd">Positive: valid sig accepted &nbsp;|&nbsp; Negative: tampered doc rejected &nbsp;|&nbsp; Invalid signer denied</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECURITY ANALYSIS -->
+<section class="sec" id="security">
+  <div class="sh fade"><span class="snum">04 /</span><h2 class="st">Security Analysis and Threat Model</h2><div class="sr"></div></div>
+  <p class="fade" style="font-size:.95rem;color:var(--muted);line-height:1.82;max-width:680px;margin-bottom:32px">As part of the individual report, I conducted a critical security analysis evaluating the security policy, threat model, and risk assessment &mdash; thinking beyond implementation to ask: where does this system hold, and where could it break?</p>
+  <div class="sa-grid fade">
+    <div class="sa-card">
+      <div class="sa-title">Confidentiality Protection</div>
+      <div class="sa-body">PGP asymmetric encryption ensures documents encrypted with a recipient's public key can only be decrypted with their private key. Even if intercepted in transit, content remains unreadable to unauthorised parties.</div>
+      <span class="sa-verdict sa-strong">Strong &mdash; Asymmetric + Symmetric hybrid encryption</span>
+    </div>
+    <div class="sa-card">
+      <div class="sa-title">Integrity Verification</div>
+      <div class="sa-body">Digital signatures using PGP private keys create a cryptographic hash of the document. Any modification &mdash; even a single byte &mdash; invalidates the signature. The receivecheckdoc function detects tampering automatically.</div>
+      <span class="sa-verdict sa-strong">Strong &mdash; SHA hash plus signature verification</span>
+    </div>
+    <div class="sa-card">
+      <div class="sa-title">Authentication and Non-Repudiation</div>
+      <div class="sa-body">X.509 certificates issued by the CA authenticate trusted authors. Once signed, the author cannot deny having signed the document &mdash; providing legal non-repudiation. Web of Trust adds a second layer of identity assurance.</div>
+      <span class="sa-verdict sa-strong">Strong &mdash; Dual-layer authentication (PGP + X.509)</span>
+    </div>
+    <div class="sa-card">
+      <div class="sa-title">Online Key Signing Risk</div>
+      <div class="sa-body">Performing key-signing ceremonies online introduces risk: identity verification is harder without physical presence. A malicious actor could present false credentials during an online key party and obtain a falsely trusted certificate.</div>
+      <span class="sa-verdict sa-risk">Risk &mdash; Online parties reduce identity assurance</span>
+    </div>
+    <div class="sa-card">
+      <div class="sa-title">Private Key Compromise</div>
+      <div class="sa-body">If an attacker obtains a private key, they can impersonate the key owner and sign documents fraudulently. Mitigated by key revocation certificates, HSM storage, and passphrase-protected key files.</div>
+      <span class="sa-verdict sa-risk">Risk &mdash; Key management discipline is critical</span>
+    </div>
+    <div class="sa-card">
+      <div class="sa-title">CA Compromise</div>
+      <div class="sa-body">If the CA private key is compromised, all certificates it issued become untrusted. In production PKI, offline root CAs and air-gapped HSMs prevent this. Our local CA was a learning implementation.</div>
+      <span class="sa-verdict sa-risk">Risk (in production) &mdash; Mitigated by offline CA architecture</span>
+    </div>
+  </div>
+</section>
+
+<!-- REAL WORLD -->
+<div class="sec-dk" id="impact">
+  <div class="sh fade"><span class="snum">05 /</span><h2 class="st">Enterprise Applications</h2><div class="sr"></div></div>
+  <p class="fade" style="font-size:.95rem;color:rgba(247,243,236,0.52);line-height:1.82;max-width:680px;margin-bottom:28px">The PKI architecture built in this project is not academic theory &mdash; it is the exact model used in enterprise environments for email security, code signing, and identity management.</p>
+  <div class="rw-grid fade">
+    <div class="rw-card">
+      <span class="rw-ico">&#128140;</span>
+      <div class="rw-title">Enterprise Email Security (S/MIME)</div>
+      <div class="rw-body">S/MIME &mdash; the enterprise email security standard &mdash; uses the exact same X.509 certificate architecture implemented here. This gives direct working knowledge of the cryptographic layer beneath secure enterprise email.</div>
+    </div>
+    <div class="rw-card">
+      <span class="rw-ico">&#128274;</span>
+      <div class="rw-title">Code Signing and Software Distribution</div>
+      <div class="rw-body">The broadcastdoc/receivecheckdoc pattern mirrors enterprise code signing &mdash; where software publishers sign releases and users verify authenticity before installation. Directly applicable to DevSecOps pipelines.</div>
+    </div>
+    <div class="rw-card">
+      <span class="rw-ico">&#127760;</span>
+      <div class="rw-title">HTTPS and Web Trust Infrastructure</div>
+      <div class="rw-body">Every HTTPS website uses X.509 certificates issued by Certificate Authorities &mdash; the identical hierarchy implemented in this project. Having built and operated a CA provides deep understanding of the trust chain that secures the web.</div>
+    </div>
+  </div>
+
+  <div class="skills-wrap fade">
+    <div class="skills-label">Skills Demonstrated</div>
+    <div class="skills-pills">
+      <span class="sp">Public Key Infrastructure</span>
+      <span class="sp">PGP Certificate Management</span>
+      <span class="sp">X.509 Certificate Authority</span>
+      <span class="sp">Digital Signatures</span>
+      <span class="sp">Asymmetric Cryptography</span>
+      <span class="sp">OpenSSL / GPG</span>
+      <span class="sp">Threat Modelling</span>
+      <span class="sp">Risk Assessment</span>
+      <span class="sp">CIA Triad</span>
+      <span class="sp">Team Collaboration</span>
+      <span class="sp">Technical Reporting</span>
+      <span class="sp">Network Security</span>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <a class="bn-prev" href="umang_shah_FORENSISCAN.html">
+    <span class="bn-label">Previous Project</span>
+    <span class="bn-title">ForensiScan</span>
+  </a>
+  <a class="bn-next" href="umang_shah_HOME.html">
+    <span class="bn-label">Back to Portfolio</span>
+    <span class="bn-title">Home</span>
+  </a>
+</div>
+
+<footer>
+  <span class="fc">2025 Umang Shah &middot; Heriot-Watt University &middot; NCSC-Certified MSc</span>
+  <span class="fa">Umang <span>Shah</span></span>
+  <span class="fc">umangshah019 at gmail.com</span>
+</footer>
+
+<script>
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target)}})
+},{threshold:0.08,rootMargin:'0px 0px -30px 0px'})
+document.querySelectorAll('.fade').forEach(el=>obs.observe(el))
+</script>
+</body>
+</html>
